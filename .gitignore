@@ -427,3 +427,6 @@ FodyWeavers.xsd
 
 # Due to the dataset's license (Creative Commons Attribution-NonCommercial-NoDerivs 3.0 Spain), this cannot be included
 Datasets/*
+
+/CIS350_MusicCatalog/x64/Debug
+/CIS350_MusicCatalog/CIS350_MusicCatalog/x64/Debug

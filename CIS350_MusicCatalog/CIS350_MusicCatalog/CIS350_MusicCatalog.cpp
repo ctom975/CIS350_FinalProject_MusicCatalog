@@ -11,6 +11,7 @@
 #include <vector>
 #include "Excerpt.h"
 #include "AVLTree.h"
+#include "HashMap.h"
 
 using namespace std;
 
@@ -28,53 +29,6 @@ const unordered_map<string, string> INSTRUMENTS = {
     { "vio", "Violin" },
     { "voi", "Human Singing Voice" }
 };
-
-string menu_get_instrument()
-{
-    // TODO: Implement
-
-    /*
-    * Ouput might look something like this
-    * 
-    * Available Instruments:
-    * 1. Cello
-    * 2. Clarinet
-    * 3. Flute
-    * 4. Acoustic Guitar
-    * ...
-    * 
-    * Enter a number that corresponds to an instrument above: 2
-    * 
-    * Which returns:
-    *     2 -> Clarinet -> cla
-    *     return: cla
-    */
-
-    return "";
-}
-
-string menu_get_excerpt()
-{
-    // TODO: Implement
-
-    /*
-    * Output might look something like this
-    * 
-    * Chosen instrument: Clarinet
-    * Enter the name of an excerpt you wish to find (Case-Sensitive):
-    * > 02. Yesterdays-10
-    * 
-    * <search performed here>
-    * 
-    * Found 1 match:
-    * - Name: 02. Yesterdays-10
-    * - Instruments:
-    *   > Clarinet
-    *   > Piano
-    */
-
-    return "";
-}
 
 vector<string> split_str(string s, char delim)
 {
@@ -244,15 +198,16 @@ void avl_implementation(string file_name)
     return;
 }
 
-void hash_implementation()
+void hash_implementation(string file_name)
 {
     // TODO: Implement
+    HashMap map;
     return;
 }
 
 int main()
 {
     // Uncomment a line below to run an implemnetation using a specific data structure
-    avl_implementation("..\\..\\Datasets\\CSVs\\irmas_dataset_100.csv");   // AVL Trees
-    //hash_implementation();  // Hash Map
+    //avl_implementation("..\\..\\Datasets\\CSVs\\irmas_dataset_100.csv");   // AVL Trees
+    hash_implementation("..\\..\\Datasets\\CSVs\\irmas_dataset_100.csv");  // Hash Map
 }

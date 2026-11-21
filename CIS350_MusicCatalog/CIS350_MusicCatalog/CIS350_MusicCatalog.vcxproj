@@ -143,11 +143,13 @@
     <ClCompile Include="AVLTree.cpp" />
     <ClCompile Include="CIS350_MusicCatalog.cpp" />
     <ClCompile Include="Excerpt.cpp" />
+    <ClCompile Include="HashMap.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AVLNode.h" />
     <ClInclude Include="AVLTree.h" />
     <ClInclude Include="Excerpt.h" />
+    <ClInclude Include="HashMap.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
