@@ -9,6 +9,7 @@
 #include <fstream>
 #include <unordered_map>
 #include <vector>
+#include <string>
 #include "Excerpt.h"
 #include "AVLTree.h"
 #include "HashMap.h"
@@ -29,6 +30,11 @@ const unordered_map<string, string> INSTRUMENTS = {
     { "vio", "Violin" },
     { "voi", "Human Singing Voice" }
 };
+
+
+const bool DEBUG = false;                   // Set to true for debug messages
+const bool TIME_ALGO = false;               // If true, will log the time it takes to execute each search. Disables debug messages.
+const bool DISPLAY_RESULTS = true;          // Set tot true to display test results after each instrument test
 
 vector<string> split_str(string s, char delim)
 {
@@ -146,7 +152,6 @@ vector<Excerpt> get_excerpts_with_instrument(string inst_code, vector<Excerpt> e
 
 void avl_implementation(string file_name)
 {
-    // TODO: Maybe keep track of all successful & failed searches?
     // TODO: Add way to calculate time for each search and entire algorithm.
     vector<Excerpt> excerpts = build_excerpts(file_name);
 
@@ -154,6 +159,9 @@ void avl_implementation(string file_name)
     // This will be to create an AVL Tree for every type of instrument code
     for (auto const& pair : INSTRUMENTS)
     {
+        size_t searches_passed = 0;
+        size_t searches_failed = 0;
+
         // Get instrument code
         string inst_code = pair.first;
 
@@ -177,22 +185,52 @@ void avl_implementation(string file_name)
 
             if (avl.is_empty())
             {
-                cerr << "> Error: Tree is empty!\n";
+                if (DEBUG && !TIME_ALGO)
+                {
+                    cerr << "> Error: Tree is empty!\n";
+                }
                 break;
             }
 
             // Find the node wth the excerpt name
-            cout << "> Searching for node with name \'" << ex_name << "\'...\n";
+            if (DEBUG && !TIME_ALGO)
+            {
+                cout << "> Searching for node with name \'" << ex_name << "\'...\n";
+            }
 
-            if (avl.contains(ex_name))
+            if (!avl.contains(ex_name))
             {
                 // AVL tree does not contain a node with the excerpt name
-                cout << "> X Failed to find node with name \'" << ex_name << "\'!\n";
+                if (DEBUG && !TIME_ALGO)
+                {
+                    cout << ">> X Failed to find node with name \'" << ex_name << "\'!\n";
+                }
+                searches_failed++;
                 continue;
             }
 
             // Node was found with excerpt name in the tree
-            cout << "> O Found node with name \'" << ex_name << "\'!\n";
+            if (DEBUG && !TIME_ALGO)
+            {
+                cout << ">> O Found node with name \'" << ex_name << "\'!\n";
+            }
+            searches_passed++;
+        }
+
+        // Report findings if argument is set
+        if (DISPLAY_RESULTS)
+        {
+            locale::global(locale(""));
+            // Display test report output after each instrument test
+            cout << "-----------| Test Report |------------\n";
+            cout << "| Instrument: " << inst_code << '\n';
+            cout << "| Original Input Size: " << excerpts.size() << '\n';
+            cout << "| Filtered Input Size: " << filtered.size() << '\n';
+            cout << "| # Searches Passed: " << searches_passed << '\n';
+            cout << "| # Searches Failed: " << searches_failed << '\n';
+            cout << "--------------------------------------\n";
+            cout << "\nPress enter to continue...\n";
+            cin.get();
         }
     }
     return;
@@ -200,8 +238,92 @@ void avl_implementation(string file_name)
 
 void hash_implementation(string file_name)
 {
-    // TODO: Implement
-    HashMap map;
+    // TODO: Add way to calculate time for each search and entire algorithm.
+    vector<Excerpt> excerpts = build_excerpts(file_name);
+
+    // Iterate through all key-value pairs in the INSTRUMENTS map
+    // This will be to create a Hash Map for every type of instrument code
+    for (auto const& pair : INSTRUMENTS)
+    {
+        size_t searches_passed = 0;
+        size_t searches_failed = 0;
+
+        // Get instrument code
+        string inst_code = pair.first;
+
+        if (DEBUG && !TIME_ALGO)
+        {
+            cout << "Testing Hash Map Implementation with Instrument: " << inst_code << '\n';
+        }
+
+        // Create a vector with only the Excerpts that contain the specified instrument code
+        vector<Excerpt> filtered = get_excerpts_with_instrument(inst_code, excerpts);
+
+        // Create hash map
+        HashMap map;
+
+        // Add each excerpt to the hash map as pairs.
+        // For each pair, keys are the names of the Excerpts, and values are the excerpt objects
+        for (const Excerpt& e : filtered)
+        {
+            map.set(e.get_name(), e);
+        }
+
+        for (const Excerpt& e : excerpts)
+        {
+            // Search for every excerpt name in the Hash Map
+            string ex_name = e.get_name();
+
+            if (map.size() == 0)
+            {
+                if (DEBUG && !TIME_ALGO)
+                {
+                    cerr << "> Error: Hash Map is empty!\n";
+                }
+                break;
+            }
+
+            // Get the key-value pair of a name, if it exists
+            if (DEBUG && !TIME_ALGO)
+            {
+                cout << "> Searching for Excerpt with name \'" << ex_name << "\'...\n";
+            }
+
+            if (!map.contains(ex_name))
+            {
+                // Hash Map does not contain a pair with the excerpt name as the key
+                if (DEBUG && !TIME_ALGO)
+                {
+                    cout << ">> X Failed to find Excerpt with name \'" << ex_name << "\'!\n";
+                }
+                searches_failed++;
+                continue;
+            }
+
+            // A pair, with the excerpt name as the key, was found
+            if (DEBUG && !TIME_ALGO)
+            {
+                cout << ">> O Found Excerpt with name \'" << ex_name << "\'!\n";
+            }
+            searches_passed++;
+        }
+
+        // Report findings if argument is set
+        if (DISPLAY_RESULTS)
+        {
+            locale::global(locale(""));
+            // Display test report output after each instrument test
+            cout << "-----------| Test Report |------------\n";
+            cout << "| Instrument: " << inst_code << '\n';
+            cout << "| Original Input Size: " << excerpts.size() << '\n';
+            cout << "| Filtered Input Size: " << filtered.size() << '\n';
+            cout << "| # Searches Passed: " << searches_passed << '\n';
+            cout << "| # Searches Failed: " << searches_failed << '\n';
+            cout << "--------------------------------------\n";
+            cout << "\nPress enter to continue...\n";
+            cin.get();
+        }
+    }
     return;
 }
 
