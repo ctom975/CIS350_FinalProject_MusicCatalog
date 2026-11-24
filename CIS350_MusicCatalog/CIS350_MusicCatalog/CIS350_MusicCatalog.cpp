@@ -10,9 +10,11 @@
 #include <unordered_map>
 #include <vector>
 #include <string>
+
 #include "Excerpt.h"
 #include "AVLTree.h"
 #include "HashMap.h"
+#include "Logger.h"
 
 using namespace std;
 
@@ -35,6 +37,9 @@ const unordered_map<string, string> INSTRUMENTS = {
 const bool DEBUG = false;                   // Set to true for debug messages
 const bool TIME_ALGO = false;               // If true, will log the time it takes to execute each search. Disables debug messages.
 const bool DISPLAY_RESULTS = true;          // Set tot true to display test results after each instrument test
+const bool LOG_REPORTS = true;              // If true, will log each search report to a file in a specified directory (see below)
+
+const string LOG_DIR = "../test_reports";   // Relative path to the directory where log reports will be created at. LOG_REPORTS must be true.
 
 vector<string> split_str(string s, char delim)
 {
@@ -155,6 +160,10 @@ void avl_implementation(string file_name)
     // TODO: Add way to calculate time for each search and entire algorithm.
     vector<Excerpt> excerpts = build_excerpts(file_name);
 
+    // Only used if logging is enabled!
+    vector<string> search_logs; 
+    Logger logger(LOG_DIR, "avl-test-report");
+
     // Iterate through all key-value pairs in the INSTRUMENTS map
     // This will be to create an AVL Tree for every type of instrument code
     for (auto const& pair : INSTRUMENTS)
@@ -217,6 +226,17 @@ void avl_implementation(string file_name)
             searches_passed++;
         }
 
+        // Log search reports to a file if set
+        if (LOG_REPORTS && !LOG_DIR.empty())
+        {
+            // TODO: Add 2 more {}'s for logging average search time and total time (in that order)
+            const string line = format("{},{},{},{},{}",
+                inst_code, excerpts.size(), filtered.size(),
+                searches_passed, searches_failed);
+
+            search_logs.push_back(line);
+        }
+
         // Report findings if argument is set
         if (DISPLAY_RESULTS)
         {
@@ -233,6 +253,13 @@ void avl_implementation(string file_name)
             cin.get();
         }
     }
+
+    // If logging is enabled, write results to file
+    if (LOG_REPORTS && !LOG_DIR.empty())
+    {
+        logger.write(search_logs);
+    }
+
     return;
 }
 
@@ -240,6 +267,10 @@ void hash_implementation(string file_name)
 {
     // TODO: Add way to calculate time for each search and entire algorithm.
     vector<Excerpt> excerpts = build_excerpts(file_name);
+
+    // Only used if logging is enabled!
+    vector<string> search_logs;
+    Logger logger(LOG_DIR, "hash-test-report");
 
     // Iterate through all key-value pairs in the INSTRUMENTS map
     // This will be to create a Hash Map for every type of instrument code
@@ -308,6 +339,17 @@ void hash_implementation(string file_name)
             searches_passed++;
         }
 
+        // Log search reports to a file if set
+        if (LOG_REPORTS && !LOG_DIR.empty())
+        {
+            // TODO: Add 2 more {}'s for logging average search time and total time (in that order)
+            const string line = format("{},{},{},{},{}",
+                inst_code, excerpts.size(), filtered.size(),
+                searches_passed, searches_failed);
+
+            search_logs.push_back(line);
+        }
+
         // Report findings if argument is set
         if (DISPLAY_RESULTS)
         {
@@ -324,6 +366,13 @@ void hash_implementation(string file_name)
             cin.get();
         }
     }
+
+    // If logging is enabled, write results to file
+    if (LOG_REPORTS && !LOG_DIR.empty())
+    {
+        logger.write(search_logs);
+    }
+
     return;
 }
 
