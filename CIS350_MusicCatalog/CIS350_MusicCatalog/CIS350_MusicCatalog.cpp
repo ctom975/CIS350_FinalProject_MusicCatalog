@@ -10,13 +10,16 @@
 #include <unordered_map>
 #include <vector>
 #include <string>
+#include <numeric>
 
 #include "Excerpt.h"
 #include "AVLTree.h"
 #include "HashMap.h"
+#include "Timer.h"
 #include "Logger.h"
 
 using namespace std;
+using namespace filesystem;
 
 // Instrument Code -> Instrument Key
 const unordered_map<string, string> INSTRUMENTS = {
@@ -34,8 +37,6 @@ const unordered_map<string, string> INSTRUMENTS = {
 };
 
 
-const bool DEBUG = false;                   // Set to true for debug messages
-const bool TIME_ALGO = false;               // If true, will log the time it takes to execute each search. Disables debug messages.
 const bool DISPLAY_RESULTS = true;          // Set tot true to display test results after each instrument test
 const bool LOG_REPORTS = true;              // If true, will log each search report to a file in a specified directory (see below)
 
@@ -65,20 +66,20 @@ vector<string> split_str(string s, char delim)
     return split;
 }
 
-vector<Excerpt> build_excerpts(string file_name)
+vector<Excerpt> build_excerpts(const path& dataset)
 {
     // Read CSV file (comma-separated)
     // Parse instrument codes (string /w codes separated by commas) to vector<string>
     // Create excerpt for each line except line 1 (header)
     vector<Excerpt> excerpts;
-    ifstream file(file_name);
+    ifstream file(dataset);
     string text_line;
     char delim = ',';
 
     // Ensure file is open
     if (!file.is_open())
     {
-        cerr << "Error: Could not open file \'" << file_name << "\'\n";
+        cerr << "Error: Could not open file \'" << absolute(dataset).string() << "\'\n";
         return excerpts;
     }
 
@@ -137,7 +138,7 @@ vector<Excerpt> build_excerpts(string file_name)
     return excerpts;
 }
 
-vector<Excerpt> get_excerpts_with_instrument(string inst_code, vector<Excerpt> excerpts)
+vector<Excerpt> get_excerpts_with_instrument(const string inst_code, const vector<Excerpt> excerpts)
 {
     // List of all excerpts that contain a certain instrument code
     vector<Excerpt> filtered_excerpts;
@@ -155,10 +156,9 @@ vector<Excerpt> get_excerpts_with_instrument(string inst_code, vector<Excerpt> e
     return filtered_excerpts;
 }
 
-void avl_implementation(string file_name)
+void avl_implementation(const path dataset)
 {
-    // TODO: Add way to calculate time for each search and entire algorithm.
-    vector<Excerpt> excerpts = build_excerpts(file_name);
+    vector<Excerpt> excerpts = build_excerpts(dataset);
 
     // Only used if logging is enabled!
     vector<string> search_logs; 
@@ -168,13 +168,17 @@ void avl_implementation(string file_name)
     // This will be to create an AVL Tree for every type of instrument code
     for (auto const& pair : INSTRUMENTS)
     {
+        // Start the timer for all searches for a given instrument
+        Timer total_timer;
+
+        // Vector to store elasped time (in ms) for each search
+        vector<double> search_times;
+
         size_t searches_passed = 0;
         size_t searches_failed = 0;
 
         // Get instrument code
         string inst_code = pair.first;
-
-        cout << "Testing AVL Implementation with Instrument: " << inst_code << '\n';
 
         // Create a vector with only the Excerpts that contain the specified instrument code
         vector<Excerpt> filtered = get_excerpts_with_instrument(inst_code, excerpts);
@@ -194,45 +198,43 @@ void avl_implementation(string file_name)
 
             if (avl.is_empty())
             {
-                if (DEBUG && !TIME_ALGO)
-                {
-                    cerr << "> Error: Tree is empty!\n";
-                }
                 break;
             }
 
-            // Find the node wth the excerpt name
-            if (DEBUG && !TIME_ALGO)
-            {
-                cout << "> Searching for node with name \'" << ex_name << "\'...\n";
-            }
+            // Individual search timer
+            Timer search_timer;
 
+            // Find the node wth the excerpt name
             if (!avl.contains(ex_name))
             {
                 // AVL tree does not contain a node with the excerpt name
-                if (DEBUG && !TIME_ALGO)
-                {
-                    cout << ">> X Failed to find node with name \'" << ex_name << "\'!\n";
-                }
                 searches_failed++;
+                search_times.push_back(search_timer.elapsed_milliseconds());
                 continue;
             }
 
             // Node was found with excerpt name in the tree
-            if (DEBUG && !TIME_ALGO)
-            {
-                cout << ">> O Found node with name \'" << ex_name << "\'!\n";
-            }
             searches_passed++;
+            search_times.push_back(search_timer.elapsed_milliseconds());
+        }
+
+        // Get the total time elasped (in ms) for all seaches
+        double total_time = total_timer.elapsed_milliseconds();
+
+        // Calculate the average time it took to perform each search, if any searches occurred.
+        double avg_search_time = 0.0;
+        if (!search_times.empty())
+        {
+            avg_search_time = accumulate(search_times.begin(), search_times.end(), 0.0) / search_times.size();
         }
 
         // Log search reports to a file if set
         if (LOG_REPORTS && !LOG_DIR.empty())
         {
-            // TODO: Add 2 more {}'s for logging average search time and total time (in that order)
-            const string line = format("{},{},{},{},{}",
+            const string line = format("{},{},{},{},{},{},{}",
                 inst_code, excerpts.size(), filtered.size(),
-                searches_passed, searches_failed);
+                searches_passed, searches_failed,
+                avg_search_time, total_time);
 
             search_logs.push_back(line);
         }
@@ -240,14 +242,26 @@ void avl_implementation(string file_name)
         // Report findings if argument is set
         if (DISPLAY_RESULTS)
         {
-            locale::global(locale(""));
             // Display test report output after each instrument test
-            cout << "-----------| Test Report |------------\n";
+            cout << "-----------| AVL Test Report |------------\n";
             cout << "| Instrument: " << inst_code << '\n';
             cout << "| Original Input Size: " << excerpts.size() << '\n';
             cout << "| Filtered Input Size: " << filtered.size() << '\n';
             cout << "| # Searches Passed: " << searches_passed << '\n';
             cout << "| # Searches Failed: " << searches_failed << '\n';
+
+            if (search_times.empty())
+            {
+                // No results when no searches were performed
+                cout << "| Average Search Time: N/A\n";
+                cout << "| Total Time: N/A\n";
+            }
+            else
+            {
+                cout << "| Average Search Time: " << avg_search_time << " ms\n";
+                cout << "| Total Time: " << total_time << " ms\n";
+            }
+
             cout << "--------------------------------------\n";
             cout << "\nPress enter to continue...\n";
             cin.get();
@@ -257,16 +271,16 @@ void avl_implementation(string file_name)
     // If logging is enabled, write results to file
     if (LOG_REPORTS && !LOG_DIR.empty())
     {
+        cout << "Logged test reports to \'" << logger.get_abs_path().string() << "\'\n";
         logger.write(search_logs);
     }
 
     return;
 }
 
-void hash_implementation(string file_name)
+void hash_implementation(const path dataset)
 {
-    // TODO: Add way to calculate time for each search and entire algorithm.
-    vector<Excerpt> excerpts = build_excerpts(file_name);
+    vector<Excerpt> excerpts = build_excerpts(dataset);
 
     // Only used if logging is enabled!
     vector<string> search_logs;
@@ -276,16 +290,17 @@ void hash_implementation(string file_name)
     // This will be to create a Hash Map for every type of instrument code
     for (auto const& pair : INSTRUMENTS)
     {
+        // Start the timer for all searches for a given instrument
+        Timer total_timer;
+
+        // Vector to store elasped time (in ms) for each search
+        vector<double> search_times;
+
         size_t searches_passed = 0;
         size_t searches_failed = 0;
 
         // Get instrument code
         string inst_code = pair.first;
-
-        if (DEBUG && !TIME_ALGO)
-        {
-            cout << "Testing Hash Map Implementation with Instrument: " << inst_code << '\n';
-        }
 
         // Create a vector with only the Excerpts that contain the specified instrument code
         vector<Excerpt> filtered = get_excerpts_with_instrument(inst_code, excerpts);
@@ -307,45 +322,43 @@ void hash_implementation(string file_name)
 
             if (map.size() == 0)
             {
-                if (DEBUG && !TIME_ALGO)
-                {
-                    cerr << "> Error: Hash Map is empty!\n";
-                }
                 break;
             }
 
-            // Get the key-value pair of a name, if it exists
-            if (DEBUG && !TIME_ALGO)
-            {
-                cout << "> Searching for Excerpt with name \'" << ex_name << "\'...\n";
-            }
+            // Individual search timer
+            Timer search_timer;
 
+            // Get the key-value pair of a name, if it exists
             if (!map.contains(ex_name))
             {
                 // Hash Map does not contain a pair with the excerpt name as the key
-                if (DEBUG && !TIME_ALGO)
-                {
-                    cout << ">> X Failed to find Excerpt with name \'" << ex_name << "\'!\n";
-                }
                 searches_failed++;
+                search_times.push_back(search_timer.elapsed_milliseconds());
                 continue;
             }
 
             // A pair, with the excerpt name as the key, was found
-            if (DEBUG && !TIME_ALGO)
-            {
-                cout << ">> O Found Excerpt with name \'" << ex_name << "\'!\n";
-            }
             searches_passed++;
+            search_times.push_back(search_timer.elapsed_milliseconds());
+        }
+
+        // Get the total time elasped (in ms) for all seaches
+        double total_time = total_timer.elapsed_milliseconds();
+
+        // Calculate the average time it took to perform each search, if any searches occurred.
+        double avg_search_time = 0.0;
+        if (!search_times.empty())
+        {
+            avg_search_time = accumulate(search_times.begin(), search_times.end(), 0.0) / search_times.size();
         }
 
         // Log search reports to a file if set
         if (LOG_REPORTS && !LOG_DIR.empty())
         {
-            // TODO: Add 2 more {}'s for logging average search time and total time (in that order)
-            const string line = format("{},{},{},{},{}",
+            const string line = format("{},{},{},{},{},{},{}",
                 inst_code, excerpts.size(), filtered.size(),
-                searches_passed, searches_failed);
+                searches_passed, searches_failed,
+                avg_search_time, total_time);
 
             search_logs.push_back(line);
         }
@@ -353,14 +366,26 @@ void hash_implementation(string file_name)
         // Report findings if argument is set
         if (DISPLAY_RESULTS)
         {
-            locale::global(locale(""));
             // Display test report output after each instrument test
-            cout << "-----------| Test Report |------------\n";
+            cout << "-----------| Hash Test Report |------------\n";
             cout << "| Instrument: " << inst_code << '\n';
             cout << "| Original Input Size: " << excerpts.size() << '\n';
             cout << "| Filtered Input Size: " << filtered.size() << '\n';
             cout << "| # Searches Passed: " << searches_passed << '\n';
             cout << "| # Searches Failed: " << searches_failed << '\n';
+
+            if (search_times.empty())
+            {
+                // No results when no searches were performed
+                cout << "| Average Search Time: N/A\n";
+                cout << "| Total Time: N/A\n";
+            }
+            else
+            {
+                cout << "| Average Search Time: " << avg_search_time << " ms\n";
+                cout << "| Total Time: " << total_time << " ms\n";
+            }
+
             cout << "--------------------------------------\n";
             cout << "\nPress enter to continue...\n";
             cin.get();
@@ -370,6 +395,7 @@ void hash_implementation(string file_name)
     // If logging is enabled, write results to file
     if (LOG_REPORTS && !LOG_DIR.empty())
     {
+        cout << "Logged test reports to \'" << logger.get_abs_path().string() << "\'\n";
         logger.write(search_logs);
     }
 
@@ -378,7 +404,9 @@ void hash_implementation(string file_name)
 
 int main()
 {
+    path dataset_path = "..\\..\\Datasets\\CSVs\\irmas_dataset_full.csv";
+
     // Uncomment a line below to run an implemnetation using a specific data structure
-    //avl_implementation("..\\..\\Datasets\\CSVs\\irmas_dataset_100.csv");   // AVL Trees
-    hash_implementation("..\\..\\Datasets\\CSVs\\irmas_dataset_100.csv");  // Hash Map
+    avl_implementation(dataset_path);   // AVL Trees
+    hash_implementation(dataset_path);  // Hash Map
 }

@@ -8,16 +8,21 @@
 #include <filesystem>
 
 using namespace std;
+using namespace filesystem;
 
 class Logger
 {
 private:
-	string directory;
+	path directory;
+	path file_path;
 	string file_name;
-	string file_path;
 public:
 	// Constructor
 	Logger(string, string);
+
+	// Getters
+	path get_dir() const;
+	path get_abs_path();
 
 	// File/Dir creation
 	void get_path();
@@ -25,7 +30,7 @@ public:
 
 	// File IO
 	void write(const vector<string>&);
-	void write_to(const string, const vector<string>&);
+	void write_to(const path, const vector<string>&);
 
 	// Utilities
 	string gen_timestamp();

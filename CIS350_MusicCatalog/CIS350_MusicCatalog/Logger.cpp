@@ -13,6 +13,22 @@ Logger::Logger(string dir = "test_reports", string fname = "test-report")
 	get_path();
 }
 
+// Getters
+path Logger::get_dir() const
+{
+	return directory;
+}
+
+path Logger::get_abs_path()
+{
+	// Get the absolute path to the directory
+	auto abs_dir = absolute(directory);
+
+	// Add the file path to the directory path
+	abs_dir = abs_dir / file_path;
+	return abs_dir;
+}
+
 // File/Dir creation
 void Logger::get_path()
 {
@@ -30,7 +46,7 @@ void Logger::make_dir()
 	catch (filesystem::filesystem_error& e)
 	{
 		// Failed to make directory. Cannot proceed
-		cerr << "Failed to create direcotry \'" << directory << "\': " << e.what() << '(' << e.code() << ")\n";
+		cerr << "Failed to create directory \'" << directory.string() << "\': " << e.what() << '(' << e.code() << ")\n";
 		exit(e.code().value());
 	}
 }
@@ -41,22 +57,20 @@ void Logger::write(const vector<string>& lines)
 	// Write data to the output file
 	write_to(file_path, lines);
 }
-void Logger::write_to(const string fpath, const vector<string>& lines)
+void Logger::write_to(const path fpath, const vector<string>& lines)
 {
 	// Write data to a specific file
-	ofstream file(directory + '/' + fpath);
+	ofstream file(directory / fpath);
 
 	if (!file.is_open())
 	{
 		// File could not be opened
-		cerr << "Failed to create file \'" << fpath << "\'.\n";
+		cerr << "Failed to create file \'" << fpath.string() << "\'.\n";
 		exit(1);
 	}
 
 	// Write the header to the csv file
-	// TODO: Delete below line and uncomment the one below it when Timer is implemented in main file
-	file << "Instrument Code,Input Size,Filtered Size,Searches Passed,Searches Failed\n";
-	//file << "Instrument Code,Input Size,Filtered Size,Searches Passed,Searches Failed,Average Search Time,Total Time\n";
+	file << "Instrument Code,Input Size,Filtered Size,Searches Passed,Searches Failed,Average Search Time (ms),Total Time (ms)\n";
 
 	// Write each line to the file
 	for (const string& line : lines)
