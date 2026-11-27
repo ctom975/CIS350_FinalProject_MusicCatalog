@@ -28,6 +28,8 @@ The dataset was modified to remove the WAV audio excerpts, and combine all text 
 - 2000
 - Full (2874)
 
+Additionally, filtering was applied to the names of each file to replace cases of ", " with an underscore (_).
+
 ## Acknowledgements
 
 The dataset used in this project ([IRMAS](https://www.upf.edu/web/mtg/irmas)) was created by Juan J. Bosch, Ferdinand Fuhrmann, Perfecto Herrera, and is licensed under [Creative Commons Attribution-NonCommercial-NoDerivs 3.0 Spain](https://creativecommons.org/licenses/by-nc-nd/3.0/es/deed.en).

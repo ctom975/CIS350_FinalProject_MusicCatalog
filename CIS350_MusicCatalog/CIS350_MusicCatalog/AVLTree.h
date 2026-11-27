@@ -28,12 +28,9 @@ public:
 
 	// BST functions
 	bool is_empty() const;
-	int get_height(AVLNode*);
+	int get_height(AVLNode*) const;
 	AVLNode* add_node(string);
 	AVLNode* find_node(string);
-	AVLNode* get_youngest_ancestor(AVLNode*, bool);
-	AVLNode* get_youngest_descendant(AVLNode*, bool);
-	AVLNode* get_successor(AVLNode*);
 
 	// AVL Functions
 	AVLNode* get_tallest_child(AVLNode*);

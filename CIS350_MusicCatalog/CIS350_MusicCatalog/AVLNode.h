@@ -24,7 +24,6 @@ class AVLNode
 		AVLNode* get_right() const;
 
 		// Setters
-		void set_name(string);
 		void set_height(int);
 		void set_parent(AVLNode*);
 		void set_left(AVLNode*);

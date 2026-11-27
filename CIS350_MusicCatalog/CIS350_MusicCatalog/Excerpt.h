@@ -18,11 +18,6 @@ public:
 	string get_name() const;
 	vector<string> get_inst_codes() const;
 
-	// Setters
-	void set_name(string);
-	void set_inst_codes(vector<string>);
-	void add_inst_code(string);
-
 	// Utilities
 	bool has_inst_code(string) const;
 };
