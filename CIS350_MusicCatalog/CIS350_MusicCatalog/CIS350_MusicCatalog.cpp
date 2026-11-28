@@ -21,6 +21,16 @@
 using namespace std;
 using namespace filesystem;
 
+// ==================================
+//      PROGRAM PARAMETERS
+// ==================================
+const bool DISPLAY_RESULTS = true;          // Set tot true to display test results after each instrument test
+const bool LOG_REPORTS = false;              // If true, will log each search report to a file in a specified directory (see below)
+
+const string LOG_DIR = "../test_reports";   // Relative path to the directory where log reports will be created at. LOG_REPORTS must be true.
+
+// ==================================
+
 // Instrument Code -> Instrument Key
 const unordered_map<string, string> INSTRUMENTS = {
     { "cel", "Cello" },
@@ -35,12 +45,6 @@ const unordered_map<string, string> INSTRUMENTS = {
     { "vio", "Violin" },
     { "voi", "Human Singing Voice" }
 };
-
-
-const bool DISPLAY_RESULTS = false;          // Set tot true to display test results after each instrument test
-const bool LOG_REPORTS = true;              // If true, will log each search report to a file in a specified directory (see below)
-
-const string LOG_DIR = "../test_reports";   // Relative path to the directory where log reports will be created at. LOG_REPORTS must be true.
 
 // Result structure for each algorithm implmentation to store important information
 struct Result
@@ -351,7 +355,7 @@ void run_algo(const vector<Excerpt>& excerpts, const bool run_avl)
 
 int main()
 {
-    path dataset = "..\\..\\Datasets\\CSVs\\irmas_dataset_full.csv";
+    path dataset = "../../Datasets/CSVs/irmas_dataset_full.csv";
 
     // Create excerpts from the provided dataset
     vector<Excerpt> excerpts = build_excerpts(dataset);

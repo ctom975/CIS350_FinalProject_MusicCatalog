@@ -425,8 +425,9 @@ FodyWeavers.xsd
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
 
-Datasets/*
+Datasets/Original/
 
 # Misc directories that didn't get caught in above paths
 /CIS350_MusicCatalog/x64/Debug
 /CIS350_MusicCatalog/CIS350_MusicCatalog/x64/Debug
+/CIS350_MusicCatalog/build/

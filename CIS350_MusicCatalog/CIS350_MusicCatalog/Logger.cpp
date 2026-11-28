@@ -22,7 +22,7 @@ path Logger::get_dir() const
 path Logger::get_abs_path()
 {
 	// Get the absolute path to the directory
-	auto abs_dir = absolute(directory);
+	auto abs_dir = canonical(directory);
 
 	// Add the file path to the directory path
 	abs_dir = abs_dir / file_path;
