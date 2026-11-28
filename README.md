@@ -32,8 +32,12 @@ Additionally, filtering was applied to the names of each file to replace cases o
 
 ## Acknowledgements
 
-The dataset used in this project ([IRMAS](https://www.upf.edu/web/mtg/irmas)) was created by Juan J. Bosch, Ferdinand Fuhrmann, Perfecto Herrera, and is licensed under [Creative Commons Attribution-NonCommercial-NoDerivs 3.0 Spain](https://creativecommons.org/licenses/by-nc-nd/3.0/es/deed.en).
+The dataset used in this project ([IRMAS](https://www.upf.edu/web/mtg/irmas)) was created by Juan J. Bosch, Ferdinand Fuhrmann, Perfecto Herrera, and is licensed under [Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported](https://creativecommons.org/licenses/by-nc-sa/3.0/).
 
 ```
 Bosch, J. J., Janer, J., Fuhrmann, F., & Herrera, P. “A Comparison of Sound Segregation Techniques for Predominant Instrument Recognition in Musical Audio Signals”, in Proc. ISMIR (pp. 559-564), 2012
 ```
+
+## Licence
+
+The CSV test reports and results are licensed under the same terms as the IRMAS dataset they derived from (CC-BY-NC-SA 3.0). See [LICENSE](./LICENSE) for more information.
