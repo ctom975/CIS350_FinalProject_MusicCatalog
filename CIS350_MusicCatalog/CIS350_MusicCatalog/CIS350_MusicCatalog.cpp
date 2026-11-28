@@ -290,13 +290,14 @@ void run_algo(const vector<Excerpt>& excerpts, const bool run_avl)
         // Run the hash implmentation
         Result res = run_avl ? avl_implementation(inst_code, excerpts, filtered) : hash_implementation(inst_code, excerpts, filtered);
 
-        // Get the total time elasped (in ms) for all seaches
-        double total_time = total_timer.elapsed_milliseconds();
+        // Get the total time elasped (in ms) for all seaches, if any searches occurred.
+        double total_time = 0.0;
 
         // Calculate the average time it took to perform each search, if any searches occurred.
         double avg_search_time = 0.0;
         if (!res.search_times.empty())
         {
+            total_time = total_timer.elapsed_milliseconds();
             avg_search_time = accumulate(res.search_times.begin(), res.search_times.end(), 0.0) / res.search_times.size();
         }
 

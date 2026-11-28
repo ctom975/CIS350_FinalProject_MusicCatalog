@@ -425,9 +425,10 @@ FodyWeavers.xsd
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
 
-# Due to the dataset's license (Creative Commons Attribution-NonCommercial-NoDerivs 3.0 Spain), this cannot be included
+# Due to the dataset's license (Creative Commons Attribution-NonCommercial-NoDerivs 3.0 Spain), the following cannot be included:
 Datasets/*
+/CIS350_MusicCatalog/test_reports/
 
+# Misc directories that didn't get caught in above paths
 /CIS350_MusicCatalog/x64/Debug
 /CIS350_MusicCatalog/CIS350_MusicCatalog/x64/Debug
-/CIS350_MusicCatalog/test_reports/
