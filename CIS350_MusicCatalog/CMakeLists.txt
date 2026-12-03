@@ -13,6 +13,7 @@ set(SOURCES
     CIS350_MusicCatalog/HashMap.cpp
     CIS350_MusicCatalog/Logger.cpp
     CIS350_MusicCatalog/Timer.cpp
+    CIS350_MusicCatalog/TableGenerator.cpp
 )
 
 # Add executable

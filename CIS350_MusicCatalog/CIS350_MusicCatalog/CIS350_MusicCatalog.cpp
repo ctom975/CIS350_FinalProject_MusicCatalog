@@ -17,6 +17,7 @@
 #include "HashMap.h"
 #include "Timer.h"
 #include "Logger.h"
+#include "TableGenerator.h"
 
 using namespace std;
 using namespace filesystem;
@@ -290,6 +291,21 @@ void run_algo(const vector<Excerpt>& excerpts, const bool run_avl, const bool re
     vector<string> search_logs;
     Logger logger(LOG_DIR, (run_avl ? "avl-test-report" : "hash-test-report"));
 
+    // Format title for table
+    string title = run_avl ? "AVL" : "Hash Map";
+    title += " Test Results : " + to_string(excerpts.size()) + " Excerpts";
+
+    // Make Table for displaying results
+    TableGenerator table({
+        "Instrument Code",
+        "Input Size",
+        "Filtered Size",
+        "Searches Passed",
+        "Searches Failed",
+        "Average Search Time(ms)",
+        "Total Time(ms)"
+    }, title);
+
     cout << "Running " << (run_avl ? "AVL" : "Hash") << " implmentation...\n";
 
     // Iterate through all key-value pairs in the INSTRUMENTS map
@@ -330,6 +346,17 @@ void run_algo(const vector<Excerpt>& excerpts, const bool run_avl, const bool re
             search_logs.push_back(line);
         }
 
+        // Add results to table
+        table.add_row({
+            inst_code,
+            to_string(excerpts.size()),
+            to_string(filtered.size()),
+            to_string(res.searches_passed),
+            to_string(res.searches_failed),
+            to_string(avg_search_time),
+            to_string(total_time)
+        });
+
         // Report findings if argument is set
         if (DISPLAY_RESULTS)
         {
@@ -365,6 +392,10 @@ void run_algo(const vector<Excerpt>& excerpts, const bool run_avl, const bool re
         cout << "Logged test reports to \'" << logger.get_abs_path().string() << "\'\n";
         logger.write(search_logs);
     }
+
+    // Print the table
+    table.print();
+    
 }
 
 int menu_choice(const vector<string>& options, const string& prompt, bool exit = false)
