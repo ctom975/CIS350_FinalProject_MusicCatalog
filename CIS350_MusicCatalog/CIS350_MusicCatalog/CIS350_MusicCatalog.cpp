@@ -24,12 +24,22 @@ using namespace filesystem;
 // ==================================
 //      PROGRAM PARAMETERS
 // ==================================
-const bool DISPLAY_RESULTS = true;          // Set tot true to display test results after each instrument test
-const bool LOG_REPORTS = false;              // If true, will log each search report to a file in a specified directory (see below)
+bool DISPLAY_RESULTS = true;          // Set tot true to display test results after each instrument test
+bool LOG_REPORTS = false;              // If true, will log each search report to a file in a specified directory (see below)
 
 const string LOG_DIR = "../test_reports";   // Relative path to the directory where log reports will be created at. LOG_REPORTS must be true.
 
 // ==================================
+
+// Dataset paths
+const unordered_map<int, path> DATASETS = {
+    { 100, path("../../Datasets/CSVs/irmas_dataset_100.csv") },
+    { 250, path("../../Datasets/CSVs/irmas_dataset_250.csv") },
+    { 500, path("../../Datasets/CSVs/irmas_dataset_500.csv") },
+    { 1000, path("../../Datasets/CSVs/irmas_dataset_1000.csv") },
+    { 2000, path("../../Datasets/CSVs/irmas_dataset_2000.csv") },
+    { 2874, path("../../Datasets/CSVs/irmas_dataset_full.csv") }
+};
 
 // Instrument Code -> Instrument Key
 const unordered_map<string, string> INSTRUMENTS = {
@@ -271,8 +281,12 @@ Result hash_implementation(const string& inst_code, const vector<Excerpt>& excer
     return res;
 }
 
-void run_algo(const vector<Excerpt>& excerpts, const bool run_avl)
+void run_algo(const vector<Excerpt>& excerpts, const bool run_avl, const bool results = DISPLAY_RESULTS, const bool reports = LOG_REPORTS)
 {
+    // Update flags if passed
+    DISPLAY_RESULTS = results;
+    LOG_REPORTS = reports;
+
     vector<string> search_logs;
     Logger logger(LOG_DIR, (run_avl ? "avl-test-report" : "hash-test-report"));
 
@@ -353,14 +367,137 @@ void run_algo(const vector<Excerpt>& excerpts, const bool run_avl)
     }
 }
 
+int menu_choice(const vector<string>& options, const string& prompt, bool exit = false)
+{
+    // ============================================
+    //                   Menu
+    // ============================================
+    do
+    {
+        // Display menu options
+        cout << prompt << '\n';
+        for (int i = 0; i < options.size(); i++)
+        {
+            cout << "\t" << i+1 << ". " << options[i] << '\n';
+        }
+        if (exit)
+        {
+            cout << "\t0. Exit\n";
+        }
+        cout << "\nEnter a number to make a choice\n";
+        cout << "> ";
+
+        // Get input
+        string input;
+        if (getline(cin, input))
+        {
+            // Validate
+            // Assuming less than 10 options, So only first char matters
+            if (input.length() == 1 && isdigit(input[0]))
+            {
+                // Valid input. Ensure its within range
+                int choice = stoi(input);
+                if (choice >= (exit ? 0 : 1) && choice <= options.size())
+                {
+                    // Valid choice
+                    return choice;
+                }
+            }
+        }
+
+            // Invalid input. If any of the above fails, we go here and loop
+            cout << "[!] Please enter an integer between 0 and " << options.size() << "\n\n";
+    }
+    while (true);
+}
+
 int main()
 {
-    path dataset = "../../Datasets/CSVs/irmas_dataset_full.csv";
+    const vector<int> sizes = { 100, 250, 500, 1000, 2000, 2874 };
+    
+    // Create a list for user-created Excerpts
+    vector<Excerpt> custom_excerpts = {};
+    vector<Excerpt> excerpts;
 
-    // Create excerpts from the provided dataset
-    vector<Excerpt> excerpts = build_excerpts(dataset);
+    // Main program loop
+    while (true)
+    {
+        // Get which part of the program to execute
+        int choice = menu_choice({ "Run All Benchmarks", "Run a Benchmark", "Add a New Excerpt" }, "[?] What would you like to do?", true);
 
-    // Run AVL & Hash algorithms
-    run_algo(excerpts, true);
-    run_algo(excerpts, false);
+        bool use_avl, results, reports;
+        int size;
+        switch (choice)
+        {
+            case 1:
+                // Run all benchmarks
+                
+                // Get which input size to use
+                cout << '\n';
+                size = sizes[menu_choice({ "100", "250", "500", "1000", "2000", "2874" }, "[?] How many Excerpts do you want to benchmark?") - 1];
+
+                // Get whether to display results after each instrument search
+                cout << '\n';
+                results = menu_choice({ "Yes", "No" }, "[?] Display results after each set of instrument searches?") == 1 ? true : false;
+
+                // Get whether to log results to a file
+                cout << '\n';
+                reports = menu_choice({ "Yes", "No" }, "[?] Log benchmark results to a file?") == 1 ? true : false;
+
+                // Create vector and extend it with any custom Excerpts created
+                excerpts = build_excerpts(DATASETS.at(size));
+                if (!custom_excerpts.empty())
+                {
+                    excerpts.insert(excerpts.end(), custom_excerpts.begin(), custom_excerpts.end());
+                }
+
+                // Log results, but dont display them
+                cout << '\n';
+                run_algo(excerpts, true, results, reports);
+                run_algo(excerpts, false, results, reports);
+
+                cout << '\n';
+                break;
+
+            case 2:
+                // Run a Benchmark
+            
+                // Get which data structure to use: AVL or Hash
+                cout << '\n';
+                use_avl = menu_choice({ "AVL", "Hash Map" }, "[?] Which data structure do you want to benchmark?") == 1 ? true : false;
+
+                // Get which input size to use
+                cout << '\n';
+                size = sizes[menu_choice({ "100", "250", "500", "1000", "2000", "2874" }, "[?] How many Excerpts do you want to benchmark?") - 1];
+
+                // Get whether to display results after each instrument search
+                cout << '\n';
+                results = menu_choice({ "Yes", "No" }, "[?] Display results after each set of instrument searches?") == 1 ? true : false;
+
+                // Get whether to log results to a file
+                cout << '\n';
+                reports = menu_choice({ "Yes", "No" }, "[?] Log benchmark results to a file?") == 1 ? true : false;
+
+                // Create vector and extend it with any custom Excerpts created
+                excerpts = build_excerpts(DATASETS.at(size));
+                if (!custom_excerpts.empty())
+                {
+                    excerpts.insert(excerpts.end(), custom_excerpts.begin(), custom_excerpts.end());
+                }
+                // Run benchmark
+                // Display results, but dont log them
+                cout << '\n';
+                run_algo(excerpts, use_avl, results, reports);
+                break;
+
+            case 3:
+                // Add a new Excerpt
+                // TODO
+                break;
+
+            case 0:
+                // Exit
+                return 0;
+        }
+    }
 }
