@@ -527,13 +527,20 @@ int main()
     while (true)
     {
         // Get which part of the program to execute
-        int choice = menu_choice({ "Run All Benchmarks", "Run a Benchmark", "Add a New Excerpt", "Clear Custom Excerpts"}, "[?] What would you like to do?", true);
+        int choice = menu_choice({
+            "Run All Benchmarks",
+            "Run a Benchmark",
+            "Add a New Excerpt",
+            "Show All Custom Excerpts",
+            "Clear Custom Excerpts"
+        }, "[?] What would you like to do?", true);
 
         bool use_avl, results, reports;
         bool dupe_name = false;
         int size;
         string ex_name;
         vector<string> ex_codes;
+        TableGenerator table({ "Excerpt Name", "Instrument Codes" }, "Custom Excerpts");
         switch (choice)
         {
             case 1:
@@ -648,11 +655,51 @@ int main()
 
                 // Create the Excerpt and add it to the custom vector
                 custom_excerpts.emplace_back(ex_name, ex_codes);
+                cout << "Added Excerpt \'" << ex_name << "\' to custom excerpts\n\n";
                 break;
 
             case 4:
+                // Show all custom excerpts
+                if (custom_excerpts.empty())
+                {
+                    // No table needed
+                    cout << "[!] No custom excerpts have been created!\n\n";
+                    break;
+                }
+
+                for (const auto& e : custom_excerpts)
+                {
+                    string code_txt = "";
+                    size_t num_codes = e.get_inst_codes().size();
+
+                    // Format instrument codes as a comma-separated string
+                    for (size_t i = 0; i < num_codes; i++)
+                    {
+                        code_txt += e.get_inst_codes()[i];
+                        if (i < num_codes - 1)
+                        {
+                            code_txt += ", ";
+                        }
+                    }
+
+                    // Add row to table
+                    table.add_row({ e.get_name(), code_txt });
+                }
+
+                // Print table
+                table.print();
+
+                break;
+
+            case 5:
                 // Clear custom excerpts
-                // TODO
+                
+                // Prompt to clear
+                if (menu_choice({ "Yes", "No" }, "[?] Are you sure you want to remove all custom excerpts? This action cannot be undone!") == 1)
+                {
+                    custom_excerpts.clear();
+                }
+
                 break;
 
             case 0:
