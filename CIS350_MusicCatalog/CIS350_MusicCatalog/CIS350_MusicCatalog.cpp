@@ -8,6 +8,7 @@
 #include <iostream>
 #include <fstream>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 #include <string>
 #include <numeric>
@@ -65,6 +66,16 @@ struct Result
     
     // Vector to store elasped time (in ms) for each search
     vector<double> search_times;
+};
+
+string trim(string str)
+{
+    // Trim trailing whitespace (1st non whitespace char from end -> end)
+    str.erase(str.find_last_not_of(" \t\n\r\f\v") + 1);
+
+    // Trim leading whitespace (start -> 1st non whitespace char from start [exclusive])
+    str.erase(0, str.find_first_not_of(" \t\n\r\f\v"));
+    return str;
 };
 
 vector<string> split_str(string s, char delim)
@@ -422,6 +433,8 @@ int menu_choice(const vector<string>& options, const string& prompt, bool exit =
         string input;
         if (getline(cin, input))
         {
+            input = trim(input);
+
             // Validate
             // Assuming less than 10 options, So only first char matters
             if (input.length() == 1 && isdigit(input[0]))
@@ -442,6 +455,66 @@ int menu_choice(const vector<string>& options, const string& prompt, bool exit =
     while (true);
 }
 
+string menu_input(const string& prompt, const bool exit_on_empty = false)
+{
+    do
+    {
+        cout << prompt << '\n';
+        cout << "> ";
+
+        // Get input
+        string txt;
+        getline(cin, txt);
+
+        // Trim whitespace
+        if (!txt.empty() || exit_on_empty)
+        {
+            // Text input or allow empty text
+            return trim(txt);
+        }
+
+        // Invalid input
+        cout << "[!] Text input is required to proceed!\n\n";
+
+    } while (true);
+}
+
+vector<Excerpt> extend_excerpts(const vector<Excerpt>& input, const vector<Excerpt>& extension)
+{
+    vector<Excerpt> filtered;
+
+    // Use seen unordered set to prevent duplicates
+    unordered_set<string> seen; // ~O(1) average
+
+    // Add Excerpts from extension to filtered
+    for (const auto& e : extension)
+    {
+        if (!seen.contains(e.get_name()))
+        {
+            // Not seen yet. Add it
+            filtered.push_back(e);
+        }
+
+        // Mark as seen
+        seen.insert(e.get_name());
+    }
+
+    // Add all Excerpts from input to filtered. Skip any have a name that has already been seen
+    for (const auto& e : input)
+    {
+        if (!seen.contains(e.get_name()))
+        {
+            // Not seen yet. Add it
+            filtered.push_back(e);
+        }
+
+        // Mark as seen
+        seen.insert(e.get_name());
+    }
+
+    return filtered;
+}
+
 int main()
 {
     const vector<int> sizes = { 100, 250, 500, 1000, 2000, 2874 };
@@ -454,10 +527,13 @@ int main()
     while (true)
     {
         // Get which part of the program to execute
-        int choice = menu_choice({ "Run All Benchmarks", "Run a Benchmark", "Add a New Excerpt" }, "[?] What would you like to do?", true);
+        int choice = menu_choice({ "Run All Benchmarks", "Run a Benchmark", "Add a New Excerpt", "Clear Custom Excerpts"}, "[?] What would you like to do?", true);
 
         bool use_avl, results, reports;
+        bool dupe_name = false;
         int size;
+        string ex_name;
+        vector<string> ex_codes;
         switch (choice)
         {
             case 1:
@@ -477,10 +553,7 @@ int main()
 
                 // Create vector and extend it with any custom Excerpts created
                 excerpts = build_excerpts(DATASETS.at(size));
-                if (!custom_excerpts.empty())
-                {
-                    excerpts.insert(excerpts.end(), custom_excerpts.begin(), custom_excerpts.end());
-                }
+                excerpts = extend_excerpts(excerpts, custom_excerpts);
 
                 // Log results, but dont display them
                 cout << '\n';
@@ -511,10 +584,8 @@ int main()
 
                 // Create vector and extend it with any custom Excerpts created
                 excerpts = build_excerpts(DATASETS.at(size));
-                if (!custom_excerpts.empty())
-                {
-                    excerpts.insert(excerpts.end(), custom_excerpts.begin(), custom_excerpts.end());
-                }
+                excerpts = extend_excerpts(excerpts, custom_excerpts);
+
                 // Run benchmark
                 // Display results, but dont log them
                 cout << '\n';
@@ -523,6 +594,64 @@ int main()
 
             case 3:
                 // Add a new Excerpt
+                
+                // Get the name of the excerpt
+                ex_name = menu_input("[?] Enter the name for the Excerpt.");
+
+                // Check if Excerpt with same name already exists in custom excerpts
+                for (const auto& e : custom_excerpts)
+                {
+                    if (e.get_name() == ex_name)
+                    {
+                        dupe_name = true;
+                        break;
+                    }
+                }
+                if (dupe_name)
+                {
+                    cout << "[!] A custom Excerpt already exists with that name!\n\n";
+                    break;
+                }
+
+                // Get instrument codes for excerpt
+                while (true)
+                {
+                    string code = menu_input("[?] Enter the instrument codes for the Excerpt. Leave blank to exit.", true);
+
+                    if (!ex_codes.empty() && code.empty())
+                    {
+                        // If code is empty, then no more codes will be added
+                        break;
+                    }
+                    else if (ex_codes.empty() && code.empty())
+                    {
+                        // Code is empty, but no instrument codes were passed!
+                        cout << "[!] At least 1 instrument code is required!\n\n";
+                        continue;
+                    }
+                    else if (!INSTRUMENTS.contains(code))
+                    {
+                        // Code does not exist in INSTRUMENTS, meaning it's not a valid code
+                        cout << "[!] Invalid instrument code.\n\n";
+                        continue;
+                    }
+                    else if (find(ex_codes.begin(), ex_codes.end(), code) != ex_codes.end())
+                    {
+                        // Code has already been added!
+                        cout << "[!] Code has already been added!\n\n";
+                        continue;
+                    }
+
+                    // Valid code. Add to list
+                    ex_codes.push_back(code);
+                }
+
+                // Create the Excerpt and add it to the custom vector
+                custom_excerpts.emplace_back(ex_name, ex_codes);
+                break;
+
+            case 4:
+                // Clear custom excerpts
                 // TODO
                 break;
 
