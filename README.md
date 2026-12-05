@@ -32,9 +32,11 @@ If enabled, the program prints a test report to the console for each instrument 
 
 Additionally, if enabled, a CSV file is written in the ["test_reports"](./CIS350_MusicCatalog/test_reports/) directory containing statistics for all instrument codes.
 
-## Usage
+After the end of each benchmark, a table is displayed, displaying the results from all test reports for the current benchmark.
 
-To use this program, first clone or download this repository. From here, there are multiple ways to execute this program:
+## Installation
+
+To install and run this program, first clone or download this repository. From here, there are multiple ways to execute this program:
 
 ### Windows - Visual Studio (Recommended)
 
@@ -56,7 +58,7 @@ mkdir build
 cd build
 cmake ..
 cmake --build .
-.\cis350_musiccatalog.exe
+.\Debug\cis350_musiccatalog.exe
 ```
 
 #### Linux
@@ -69,6 +71,21 @@ cmake ..
 make
 ./cis350_musiccatalog
 ```
+
+## Usage
+
+After running the program, you will be presented with a menu:
+
+<img src="./imgs/main_menu.png" width=50%>
+
+- **"Run All Benchmarks"** will run benchmarks for both the AVL Tree and Hash Map implementation.
+- **"Run a Benchmark"** will run either the AVL Tree or Hash Map benchmark.
+- **"Add a New Excerpt"** allows creating custom Excerpts to benchmark with. They will be added to a separate list that will be merged when a benchmark is executed.
+  - In case of Excerpts with a duplicate name as one in the dataset, custom Excerpts are prioritized, skipping the Excerpt from the dataset.
+- **"Show All Custom Excerpts"** lists all custom excerpts in a table.
+- **"Clear Custom Excerpts"** will delete all Excerpts in the custom list. <u><i>This action is irreversible!</i></u>
+- **"Exit"** will exit the program.
+
 
 ## Dataset Format & Modifications
 

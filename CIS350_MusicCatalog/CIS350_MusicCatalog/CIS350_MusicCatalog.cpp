@@ -121,7 +121,7 @@ vector<Excerpt> build_excerpts(const path& dataset)
     // Ensure file is open
     if (!file.is_open())
     {
-        cerr << "Error: Could not open file \'" << absolute(dataset).string() << "\'\n";
+        cerr << "Error: Could not open file \'" << canonical(dataset).string() << "\'\n";
         return excerpts;
     }
 
@@ -313,8 +313,8 @@ void run_algo(const vector<Excerpt>& excerpts, const bool run_avl, const bool re
         "Filtered Size",
         "Searches Passed",
         "Searches Failed",
-        "Average Search Time(ms)",
-        "Total Time(ms)"
+        "Average Search Time (ms)",
+        "Total Time (ms)"
     }, title);
 
     cout << "Running " << (run_avl ? "AVL" : "Hash") << " implmentation...\n";
@@ -450,7 +450,7 @@ int menu_choice(const vector<string>& options, const string& prompt, bool exit =
         }
 
             // Invalid input. If any of the above fails, we go here and loop
-            cout << "[!] Please enter an integer between 0 and " << options.size() << "\n\n";
+            cerr << "[!] Please enter an integer between 0 and " << options.size() << "\n\n";
     }
     while (true);
 }
@@ -466,17 +466,44 @@ string menu_input(const string& prompt, const bool exit_on_empty = false)
         string txt;
         getline(cin, txt);
 
-        // Trim whitespace
         if (!txt.empty() || exit_on_empty)
         {
-            // Text input or allow empty text
+            // Trim whitespace
             return trim(txt);
         }
 
         // Invalid input
-        cout << "[!] Text input is required to proceed!\n\n";
+        cerr << "[!] Text input is required to proceed!\n\n";
 
     } while (true);
+}
+
+string menu_get_codes()
+{
+    cout << "\n[?] Enter the instrument codes for the Excerpt. Leave blank to exit.\n";
+
+    // Display all valid instrument codes
+    cout << "    Valid instrument codes: ";
+    for (const auto& pair : INSTRUMENTS)
+    {
+        string inst_code = pair.first;
+        cout << inst_code;
+
+        // Add comma if not the last key
+        if (INSTRUMENTS.find(inst_code) != INSTRUMENTS.end())
+        {
+            cout << ", ";
+        }
+    }
+
+    cout << "\n> ";
+
+    // Get input
+    string txt;
+    getline(cin, txt);
+
+    // Trim whitespace
+    return trim(txt);
 }
 
 vector<Excerpt> extend_excerpts(const vector<Excerpt>& input, const vector<Excerpt>& extension)
@@ -548,7 +575,14 @@ int main()
                 
                 // Get which input size to use
                 cout << '\n';
-                size = sizes[menu_choice({ "100", "250", "500", "1000", "2000", "2874" }, "[?] How many Excerpts do you want to benchmark?") - 1];
+                size = sizes[menu_choice({
+                    to_string(100 + custom_excerpts.size()),
+                    to_string(250 + custom_excerpts.size()),
+                    to_string(500 + custom_excerpts.size()),
+                    to_string(1000 + custom_excerpts.size()),
+                    to_string(2000 + custom_excerpts.size()),
+                    to_string(2874 + custom_excerpts.size())
+                }, "[?] How many Excerpts do you want to benchmark?") - 1];
 
                 // Get whether to display results after each instrument search
                 cout << '\n';
@@ -579,7 +613,14 @@ int main()
 
                 // Get which input size to use
                 cout << '\n';
-                size = sizes[menu_choice({ "100", "250", "500", "1000", "2000", "2874" }, "[?] How many Excerpts do you want to benchmark?") - 1];
+                size = sizes[menu_choice({
+                    to_string(100 + custom_excerpts.size()),
+                    to_string(250 + custom_excerpts.size()),
+                    to_string(500 + custom_excerpts.size()),
+                    to_string(1000 + custom_excerpts.size()),
+                    to_string(2000 + custom_excerpts.size()),
+                    to_string(2874 + custom_excerpts.size())
+                }, "[?] How many Excerpts do you want to benchmark?") - 1];
 
                 // Get whether to display results after each instrument search
                 cout << '\n';
@@ -603,7 +644,7 @@ int main()
                 // Add a new Excerpt
                 
                 // Get the name of the excerpt
-                ex_name = menu_input("[?] Enter the name for the Excerpt.");
+                ex_name = menu_input("\n[?] Enter the name for the Excerpt.");
 
                 // Check if Excerpt with same name already exists in custom excerpts
                 for (const auto& e : custom_excerpts)
@@ -616,15 +657,15 @@ int main()
                 }
                 if (dupe_name)
                 {
-                    cout << "[!] A custom Excerpt already exists with that name!\n\n";
+                    cerr << "[!] A custom Excerpt already exists with that name!\n\n";
                     break;
                 }
 
                 // Get instrument codes for excerpt
                 while (true)
                 {
-                    string code = menu_input("[?] Enter the instrument codes for the Excerpt. Leave blank to exit.", true);
-
+                    string code = menu_get_codes();
+                    
                     if (!ex_codes.empty() && code.empty())
                     {
                         // If code is empty, then no more codes will be added
@@ -633,19 +674,19 @@ int main()
                     else if (ex_codes.empty() && code.empty())
                     {
                         // Code is empty, but no instrument codes were passed!
-                        cout << "[!] At least 1 instrument code is required!\n\n";
+                        cerr << "[!] At least 1 instrument code is required!\n\n";
                         continue;
                     }
                     else if (!INSTRUMENTS.contains(code))
                     {
                         // Code does not exist in INSTRUMENTS, meaning it's not a valid code
-                        cout << "[!] Invalid instrument code.\n\n";
+                        cerr << "[!] Invalid instrument code.\n\n";
                         continue;
                     }
                     else if (find(ex_codes.begin(), ex_codes.end(), code) != ex_codes.end())
                     {
                         // Code has already been added!
-                        cout << "[!] Code has already been added!\n\n";
+                        cerr << "[!] Code has already been added!\n\n";
                         continue;
                     }
 
@@ -655,7 +696,7 @@ int main()
 
                 // Create the Excerpt and add it to the custom vector
                 custom_excerpts.emplace_back(ex_name, ex_codes);
-                cout << "Added Excerpt \'" << ex_name << "\' to custom excerpts\n\n";
+                cout << "\nAdded Excerpt \'" << ex_name << "\' to custom excerpts\n\n";
                 break;
 
             case 4:
@@ -663,7 +704,7 @@ int main()
                 if (custom_excerpts.empty())
                 {
                     // No table needed
-                    cout << "[!] No custom excerpts have been created!\n\n";
+                    cerr << "[!] No custom excerpts have been created!\n\n";
                     break;
                 }
 
